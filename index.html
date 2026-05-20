@@ -1,3 +1,4 @@
+
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -317,7 +318,24 @@ function confirmSubmit() {
   };
   records.push(rec);
   addActivity(rec); updateStats(); renderRecords(); updateAnalytics();
-  showToast('✓ Attendance saved successfully!');
+  showToast('⏳ Saving to Google Sheets...');
+
+  // ── Send to Google Sheets ──────────────────────────────────────
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwp88nXo-9_sNzdqINgreKdDx5LCcPMDNeP91Iobs376Wrkb6eaSyokegr8NoWzEyaP/exec";
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rec)
+  })
+  .then(() => {
+    showToast('✅ Attendance saved to Google Sheets!');
+  })
+  .catch(err => {
+    showToast('⚠ Saved locally. Sheet sync failed.');
+    console.error('Sheet error:', err);
+  });
+
   markAll('P');
 }
 
